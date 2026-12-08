@@ -59,6 +59,7 @@ public class DashboardFrame extends JFrame {
     private JMenuItem miPembayaran;
     private JMenuItem miLaporanPeserta;
     private JMenuItem miLaporanPendaftaran;
+    private JMenuItem miProfilSaya;
     private JMenuItem miLogout;
     private JMenuItem miTutup;
 
@@ -75,6 +76,9 @@ public class DashboardFrame extends JFrame {
     private SimpleModuleCard cardKelas;
     private SimpleModuleCard cardPendaftaran;
     private SimpleModuleCard cardPembayaran;
+
+    private view.PembayaranFrame pembayaranFrame;
+    private view.ProfilSayaFrame profilSayaFrame;
 
     public DashboardFrame() {
         initUI();
@@ -120,6 +124,17 @@ public class DashboardFrame extends JFrame {
         lblRole.setOpaque(true);
         lblRole.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
 
+        JButton btnProfil = new JButton("Profil Saya");
+        btnProfil.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btnProfil.setForeground(BLUE_PRIMARY);
+        btnProfil.setBackground(BLUE_SOFT);
+        btnProfil.setFocusPainted(false);
+        btnProfil.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnProfil.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(147, 197, 253), 1),
+                BorderFactory.createEmptyBorder(4, 12, 4, 12)));
+        btnProfil.addActionListener(e -> openProfilSaya());
+
         JButton btnLogout = new JButton("Logout");
         btnLogout.setFont(new Font("Segoe UI", Font.BOLD, 11));
         btnLogout.setForeground(new Color(185, 28, 28));
@@ -134,6 +149,7 @@ public class DashboardFrame extends JFrame {
         userBox.add(lblUserPrefix);
         userBox.add(lblUser);
         userBox.add(lblRole);
+        userBox.add(btnProfil);
         userBox.add(btnLogout);
 
         header.add(lblBrand, BorderLayout.WEST);
@@ -266,10 +282,14 @@ public class DashboardFrame extends JFrame {
         menuLaporan.add(miLaporanPendaftaran);
 
         menuSistem = new JMenu("Sistem");
+        miProfilSaya = new JMenuItem("Profil Saya");
         miLogout = new JMenuItem("Logout Akun");
         miTutup = new JMenuItem("Tutup Aplikasi");
+        miProfilSaya.addActionListener(e -> openProfilSaya());
         miLogout.addActionListener(e -> handleLogout());
         miTutup.addActionListener(e -> handleExit());
+        menuSistem.add(miProfilSaya);
+        menuSistem.addSeparator();
         menuSistem.add(miLogout);
         menuSistem.addSeparator();
         menuSistem.add(miTutup);
@@ -284,6 +304,9 @@ public class DashboardFrame extends JFrame {
     private void setupPopupMenu() {
         popupDashboard = new JPopupMenu();
 
+        JMenuItem miProfilPopup = new JMenuItem("Profil Saya");
+        miProfilPopup.addActionListener(e -> openProfilSaya());
+
         JMenuItem miTentang = new JMenuItem("Tentang Aplikasi");
         miTentang.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "SIKURSUS Desktop\nProject PBO - Program Studi Informatika"));
@@ -291,6 +314,7 @@ public class DashboardFrame extends JFrame {
         JMenuItem miRefresh = new JMenuItem("Refresh");
         miRefresh.addActionListener(e -> applySession());
 
+        popupDashboard.add(miProfilPopup);
         popupDashboard.add(miTentang);
         popupDashboard.add(miRefresh);
     }
@@ -382,13 +406,30 @@ public class DashboardFrame extends JFrame {
     }
 
     private void openPendaftaran() {
-        JOptionPane.showMessageDialog(this,
-                "Modul Pendaftaran sedang dikembangkan pada tahap project berikutnya.");
+        WindowManager.open(
+                PendaftaranFrame.class,
+                PendaftaranFrame::new
+        );
     }
 
     private void openPembayaran() {
-        JOptionPane.showMessageDialog(this,
-                "Modul Pembayaran sedang dikembangkan pada tahap project berikutnya.");
+        if (pembayaranFrame == null || !pembayaranFrame.isDisplayable()) {
+            pembayaranFrame = new view.PembayaranFrame();
+        }
+        pembayaranFrame.setLocationRelativeTo(this);
+        pembayaranFrame.setVisible(true);
+        pembayaranFrame.toFront();
+        pembayaranFrame.requestFocus();
+    }
+
+    private void openProfilSaya() {
+        if (profilSayaFrame == null || !profilSayaFrame.isDisplayable()) {
+            profilSayaFrame = new view.ProfilSayaFrame();
+        }
+        profilSayaFrame.setLocationRelativeTo(this);
+        profilSayaFrame.setVisible(true);
+        profilSayaFrame.toFront();
+        profilSayaFrame.requestFocus();
     }
 
     private void handleLogout() {
